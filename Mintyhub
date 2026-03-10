@@ -1,0 +1,212 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = game.Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "MintyHubLoader"
+gui.Parent = game.CoreGui
+
+-- MAIN FRAME
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,280,0,300)
+frame.Position = UDim2.new(0.5,-140,0.5,-150)
+frame.BackgroundColor3 = Color3.fromRGB(30,30,40)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,16)
+corner.Parent = frame
+
+-- EDGE GLOW LINE
+local edgeLine = Instance.new("UIStroke")
+edgeLine.Parent = frame
+edgeLine.Color = Color3.fromRGB(0,255,200)
+edgeLine.Thickness = 2
+edgeLine.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+edgeLine.LineJoinMode = Enum.LineJoinMode.Round
+
+-- LOGO
+local logo = Instance.new("TextLabel")
+logo.Size = UDim2.new(1,0,0,50)
+logo.Position = UDim2.new(0,0,0,15)
+logo.BackgroundTransparency = 1
+logo.Text = "MintyHub"
+logo.TextColor3 = Color3.fromRGB(0,255,200)
+logo.TextScaled = true
+logo.Font = Enum.Font.GothamBlack
+logo.Parent = frame
+
+-- SUBTITLE
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1,0,0,22)
+subtitle.Position = UDim2.new(0,0,0,65)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "Script Loader"
+subtitle.TextColor3 = Color3.fromRGB(200,200,200)
+subtitle.TextScaled = true
+subtitle.Font = Enum.Font.Gotham
+subtitle.Parent = frame
+
+-- STATUS
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1,0,0,25)
+status.Position = UDim2.new(0,0,0,95)
+status.BackgroundTransparency = 1
+status.Text = "Initializing..."
+status.TextColor3 = Color3.fromRGB(180,180,180)
+status.TextScaled = true
+status.Font = Enum.Font.Gotham
+status.Parent = frame
+
+-- DOT ANIMATION
+task.spawn(function()
+	while gui.Parent do
+		status.Text = "Initializing."
+		task.wait(0.4)
+		status.Text = "Initializing.."
+		task.wait(0.4)
+		status.Text = "Initializing..."
+		task.wait(0.4)
+	end
+end)
+
+-- LOADING BAR
+local barBG = Instance.new("Frame")
+barBG.Size = UDim2.new(0.8,0,0,12)
+barBG.Position = UDim2.new(0.1,0,0,135)
+barBG.BackgroundColor3 = Color3.fromRGB(50,50,60)
+barBG.BorderSizePixel = 0
+barBG.Parent = frame
+Instance.new("UICorner",barBG)
+
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(0,0,1,0)
+bar.BackgroundColor3 = Color3.fromRGB(0,255,200)
+bar.BorderSizePixel = 0
+bar.Parent = barBG
+Instance.new("UICorner",bar)
+
+local percent = Instance.new("TextLabel")
+percent.Size = UDim2.new(0.4,0,0,22)
+percent.Position = UDim2.new(0.6,0,0,135)
+percent.BackgroundTransparency = 1
+percent.Text = "0%"
+percent.TextColor3 = Color3.fromRGB(0,255,200)
+percent.TextScaled = true
+percent.Font = Enum.Font.GothamBold
+percent.Parent = frame
+
+-- TIMER
+local timer = Instance.new("TextLabel")
+timer.Size = UDim2.new(0.4,0,0,22)
+timer.Position = UDim2.new(0.1,0,0,135)
+timer.BackgroundTransparency = 1
+timer.Text = "02:00"
+timer.TextColor3 = Color3.fromRGB(255,255,255)
+timer.TextScaled = true
+timer.Font = Enum.Font.GothamBold
+timer.Parent = frame
+
+-- NON-BLOCKING LOADER TIMER
+local total = 120
+local running = true
+
+-- FOOTER LINE
+local footerLine = Instance.new("Frame")
+footerLine.Size = UDim2.new(0.8,0,0,2)
+footerLine.Position = UDim2.new(0.1,0,0,245)
+footerLine.BackgroundColor3 = Color3.fromRGB(0,255,200)
+footerLine.BorderSizePixel = 0
+footerLine.Parent = frame
+Instance.new("UICorner",footerLine)
+
+-- FOOTER TEXT
+local footerText = Instance.new("TextLabel")
+footerText.Size = UDim2.new(1,0,0,18)
+footerText.Position = UDim2.new(0,0,0,250)
+footerText.BackgroundTransparency = 1
+footerText.Text = "Powered by MintyHub • v1.0"
+footerText.TextColor3 = Color3.fromRGB(180,180,180)
+footerText.TextScaled = true
+footerText.Font = Enum.Font.Gotham
+footerText.Parent = frame
+
+-- RETRY BUTTON
+local retryButton = Instance.new("TextButton")
+retryButton.Size = UDim2.new(0.4,0,0,28)
+retryButton.Position = UDim2.new(0.3,0,0,270)
+retryButton.BackgroundColor3 = Color3.fromRGB(0,255,200)
+retryButton.TextColor3 = Color3.fromRGB(0,0,0)
+retryButton.Text = "Retry"
+retryButton.Font = Enum.Font.GothamBold
+retryButton.TextScaled = true
+retryButton.Visible = false
+retryButton.Parent = frame
+
+local retryCorner = Instance.new("UICorner")
+retryCorner.CornerRadius = UDim.new(0,12)
+retryCorner.Parent = retryButton
+
+local retryStroke = Instance.new("UIStroke")
+retryStroke.Parent = retryButton
+retryStroke.Color = Color3.fromRGB(0,255,200)
+retryStroke.Thickness = 1.5
+retryStroke.LineJoinMode = Enum.LineJoinMode.Round
+
+-- PULSING EFFECT FUNCTION
+local function pulse(instance, baseColor)
+    task.spawn(function()
+        local t = 0
+        while instance.Parent do
+            t = t + 0.03
+            local factor = (math.sin(t*3)+1)/2*0.5 + 0.5 -- pulse between 0.5–1
+            if instance:IsA("TextLabel") or instance:IsA("TextButton") then
+                instance.TextColor3 = baseColor:Lerp(Color3.fromRGB(0,255,255), factor)
+            elseif instance:IsA("Frame") then
+                instance.BackgroundColor3 = baseColor:Lerp(Color3.fromRGB(0,255,255), factor)
+            end
+            task.wait()
+        end
+    end)
+end
+
+-- APPLY PULSE TO FOOTER AND BUTTON
+pulse(footerLine, Color3.fromRGB(0,255,200))
+pulse(footerText, Color3.fromRGB(180,180,180))
+pulse(retryButton, Color3.fromRGB(0,255,200))
+
+-- Retry click
+retryButton.MouseButton1Click:Connect(function()
+    running = true
+    bar.Size = UDim2.new(0,0,1,0)
+    percent.Text = "0%"
+    timer.Text = "02:00"
+    status.TextColor3 = Color3.fromRGB(180,180,180)
+    status.Text = "Initializing..."
+    retryButton.Visible = false
+end)
+
+-- LOADER TIMER WITH ERROR AND RETRY
+task.spawn(function()
+	for i = 0, total do
+		if not running then break end
+		local percentValue = math.floor((i/total)*100)
+		bar.Size = UDim2.new(i/total,0,1,0)
+		percent.Text = percentValue.."%"
+
+		local remaining = total - i
+		local minutes = math.floor(remaining/60)
+		local seconds = remaining % 60
+		timer.Text = string.format("%02d:%02d",minutes,seconds)
+
+		task.wait(1)
+	end
+
+	-- Show error and footer retry
+	running = false
+	status.Text = "Error: Try Again"
+	status.TextColor3 = Color3.fromRGB(255,50,50)
+	retryButton.Visible = true
+end)
